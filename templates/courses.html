@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Каталог курсів — Крок{% endblock %}
+{% block content %}
+<section class="page-head">
+    <div class="container">
+        <nav class="breadcrumbs"><a href="{{ url_for('index') }}">Головна</a> / Каталог курсів</nav>
+        <h1 class="page-head__title">Каталог курсів</h1>
+        <p class="page-head__text">Оберіть напрям і рівень, щоб знайти курс саме для вас.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container catalog">
+        <form class="filters panel" method="get" id="filters">
+            <h3 class="filters__title">Фільтри</h3>
+            <label class="field">
+                <span>Пошук</span>
+                <input type="text" name="q" value="{{ q }}" placeholder="Назва курсу">
+            </label>
+            <label class="field">
+                <span>Напрям</span>
+                <select name="category" class="js-autosubmit">
+                    <option value="">Усі напрями</option>
+                    {% for cat in all_categories %}
+                        <option value="{{ cat.id }}" {% if category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <div class="field">
+                <span>Рівень</span>
+                <label class="radio"><input type="radio" name="level" value="" class="js-autosubmit" {% if not level %}checked{% endif %}> Будь-який</label>
+                {% for l in levels %}
+                    <label class="radio"><input type="radio" name="level" value="{{ l }}" class="js-autosubmit" {% if level == l %}checked{% endif %}> {{ l }}</label>
+                {% endfor %}
+            </div>
+            <button type="submit" class="btn btn--primary btn--block">Застосувати</button>
+            <a href="{{ url_for('courses') }}" class="filters__reset">Скинути фільтри</a>
+        </form>
+
+        <div>
+            <p class="muted catalog__count">Знайдено курсів: <b>{{ courses|length }}</b></p>
+            {% if courses %}
+                <div class="grid grid--2">
+                    {% for c in courses %}
+                        {% include "_card.html" %}
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="empty">За вашим запитом курсів не знайдено. Спробуйте змінити фільтри.</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

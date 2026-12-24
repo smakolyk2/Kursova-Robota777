@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Уроки курсу — Крок{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="container">
+        <nav class="breadcrumbs"><a href="{{ url_for('admin_dashboard') }}">Адмін-панель</a> / Уроки</nav>
+        <h1 class="page-head__title">Уроки курсу «{{ course.title }}»</h1>
+
+        <div class="admin-cols admin-cols--wide">
+            <div class="panel">
+                <h2 class="panel__title">Програма ({{ lessons|length }})</h2>
+                <table class="table">
+                    <thead><tr><th>№</th><th>Назва уроку</th><th>Тривалість</th><th>Відео</th><th></th></tr></thead>
+                    <tbody>
+                    {% for l in lessons %}
+                        <tr>
+                            <td>{{ l.position }}</td>
+                            <td><a href="{{ url_for('lesson', lesson_id=l.id) }}">{{ l.title }}</a></td>
+                            <td class="nowrap">{{ l.duration_min }} хв</td>
+                            <td>{{ 'так' if l.video_url else '—' }}</td>
+                            <td>
+                                <form method="post" action="{{ url_for('admin_lesson_delete', lesson_id=l.id) }}" class="js-confirm" data-confirm="Видалити урок «{{ l.title }}»?">
+                                    <button type="submit" class="btn btn--danger btn--sm">Видалити</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="5" class="muted">Уроків ще немає</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <form method="post" class="panel admin-form">
+                <h2 class="panel__title">Новий урок</h2>
+                <label class="field">
+                    <span>Назва уроку</span>
+                    <input type="text" name="title" required>
+                </label>
+                <div class="form-row">
+                    <label class="field">
+                        <span>Тривалість, хв</span>
+                        <input type="number" name="duration_min" min="1" value="15">
+                    </label>
+                </div>
+                <label class="field">
+                    <span>Посилання на відео (YouTube embed, необов'язково)</span>
+                    <input type="text" name="video_url" placeholder="https://www.youtube.com/embed/...">
+                </label>
+                <label class="field">
+                    <span>Конспект (кожен абзац з нового рядка)</span>
+                    <textarea name="content" rows="6" required></textarea>
+                </label>
+                <button type="submit" class="btn btn--primary">Додати урок</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

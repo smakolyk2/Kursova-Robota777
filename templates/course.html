@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}{{ course.title }} — Крок{% endblock %}
+{% block content %}
+<section class="course-hero">
+    <div class="container course-hero__inner">
+        <div>
+            <nav class="breadcrumbs breadcrumbs--light">
+                <a href="{{ url_for('index') }}">Головна</a> /
+                <a href="{{ url_for('courses', category=course.category_id) }}">{{ course.category_name }}</a>
+            </nav>
+            <h1 class="course-hero__title">{{ course.title }}</h1>
+            <p class="course-hero__desc">{{ course.short_description }}</p>
+            <ul class="course-hero__facts">
+                <li>★ {{ course.avg_rating or '—' }} рейтинг</li>
+                <li>{{ course.students_count }} студентів</li>
+                <li>{{ course.lessons_count }} уроків</li>
+                <li>{{ course.duration_hours }} годин</li>
+                <li>Рівень: {{ course.level }}</li>
+            </ul>
+            <p class="course-hero__teacher">Викладач: <b>{{ course.teacher }}</b></p>
+        </div>
+
+        <aside class="buy panel">
+            <img src="{{ url_for('static', filename='img/' + course.image) }}" alt="{{ course.title }}" class="buy__img">
+            <div class="buy__price {% if not course.price %}price--free{% endif %}">{{ course.price|price }}</div>
+            {% if enrollment %}
+                <div class="progress">
+                    <div class="progress__bar"><span style="width: {{ progress[2] }}%"></span></div>
+                    <small>Пройдено {{ progress[0] }} з {{ progress[1] }} уроків ({{ progress[2] }}%)</small>
+                </div>
+                {% set next_lesson = lessons|rejectattr('id', 'in', done_ids)|first %}
+                <a href="{{ url_for('lesson', lesson_id=(next_lesson or lessons[0]).id) }}" class="btn btn--primary btn--block">
+                    {{ 'Продовжити навчання' if progress[0] else 'Почати навчання' }}
+                </a>
+            {% else %}
+                <form method="post" action="{{ url_for('enroll', course_id=course.id) }}">
+                    <button type="submit" class="btn btn--primary btn--block">Записатися на курс</button>
+                </form>
+                <small class="muted">Доступ до курсу відкривається одразу після запису</small>
+            {% endif %}
+        </aside>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container course-body">
+        <div>
+            <div class="panel">
+                <h2 class="panel__title">Про курс</h2>
+                <p>{{ course.description }}</p>
+            </div>
+
+            <div class="panel">
+                <h2 class="panel__title">Програма курсу</h2>
+                <ol class="program">
+                    {% for l in lessons %}
+                        <li class="program__item {% if l.id in done_ids %}program__item--done{% endif %}">
+                            <span class="program__num">{% if l.id in done_ids %}✓{% else %}{{ loop.index }}{% endif %}</span>
+                            <span class="program__title">
+                                {% if enrollment %}<a href="{{ url_for('lesson', lesson_id=l.id) }}">{{ l.title }}</a>{% else %}{{ l.title }}{% endif %}
+                            </span>
+                            <span class="program__time">{{ l.duration_min }} хв</span>
+                        </li>
+                    {% endfor %}
+                </ol>
+            </div>
+
+            <div class="panel reviews" id="reviews">
+                <h2 class="panel__title">Відгуки студентів ({{ reviews|length }})</h2>
+                {% if enrollment %}
+                    <form method="post" class="review-form">
+                        <div class="stars" id="stars">
+                            {% for n in range(1, 6) %}
+                                <button type="button" class="star" data-value="{{ n }}">★</button>
+                            {% endfor %}
+                            <input type="hidden" name="rating" id="ratingInput" value="0">
+                        </div>
+                        <textarea name="text" rows="3" placeholder="Поділіться враженнями про курс…" required></textarea>
+                        <button type="submit" class="btn btn--primary">Надіслати відгук</button>
+                    </form>
+                {% elif not g.user %}
+                    <p class="muted"><a href="{{ url_for('login', next=request.path) }}">Увійдіть</a> та запишіться на курс, щоб залишити відгук.</p>
+                {% endif %}
+                {% for rv in reviews %}
+                    <div class="review">
+                        <div class="review__head">
+                            <span class="avatar">{{ rv.username[0]|upper }}</span>
+                            <b>{{ rv.username }}</b>
+                            <span class="rating">{{ '★' * rv.rating }}<span class="rating--off">{{ '★' * (5 - rv.rating) }}</span></span>
+                            <small class="muted">{{ rv.created_at[:10] }}</small>
+                        </div>
+                        <p>{{ rv.text }}</p>
+                    </div>
+                {% else %}
+                    <p class="muted">Відгуків ще немає.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <aside class="course-side">
+            <div class="panel">
+                <h2 class="panel__title">Курс включає</h2>
+                <ul class="includes">
+                    <li>{{ course.lessons_count }} відеоуроків з конспектами</li>
+                    <li>{{ course.duration_hours }} годин навчального матеріалу</li>
+                    <li>Відстеження прогресу навчання</li>
+                    <li>Доступ без обмежень у часі</li>
+                    <li>Навчання з комп'ютера та смартфона</li>
+                </ul>
+            </div>
+        </aside>
+    </div>
+</section>
+{% endblock %}

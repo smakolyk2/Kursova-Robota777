@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Реєстрація — Крок{% endblock %}
+{% block content %}
+<section class="auth">
+    <form method="post" class="auth__form" id="registerForm" novalidate>
+        <h1 class="auth__title">Реєстрація</h1>
+        <p class="muted">Створіть обліковий запис, щоб почати навчання.</p>
+        <label class="field">
+            <span>Ім'я користувача</span>
+            <input type="text" name="username" minlength="3" required value="{{ request.form.username }}">
+        </label>
+        <label class="field">
+            <span>Електронна пошта</span>
+            <input type="email" name="email" required value="{{ request.form.email }}">
+        </label>
+        <label class="field">
+            <span>Пароль</span>
+            <input type="password" name="password" minlength="6" required>
+        </label>
+        <label class="field">
+            <span>Повторіть пароль</span>
+            <input type="password" name="password2" minlength="6" required>
+        </label>
+        <p class="field__error" id="formError"></p>
+        <button type="submit" class="btn btn--primary btn--block">Зареєструватися</button>
+        <p class="auth__alt">Вже маєте обліковий запис? <a href="{{ url_for('login') }}">Увійти</a></p>
+    </form>
+</section>
+{% endblock %}

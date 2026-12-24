@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Новий курс' if is_new else 'Редагування курсу' }} — Крок{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="container container--narrow">
+        <nav class="breadcrumbs"><a href="{{ url_for('admin_dashboard') }}">Адмін-панель</a> / {{ 'Новий курс' if is_new else 'Редагування' }}</nav>
+        <h1 class="page-head__title">{{ 'Новий курс' if is_new else 'Редагування курсу' }}</h1>
+
+        <form method="post" class="panel admin-form">
+            <label class="field">
+                <span>Назва курсу</span>
+                <input type="text" name="title" required value="{{ course.title if course else '' }}">
+            </label>
+            <div class="form-row">
+                <label class="field">
+                    <span>Напрям</span>
+                    <select name="category_id" required>
+                        <option value="">— оберіть —</option>
+                        {% for cat in all_categories %}
+                            <option value="{{ cat.id }}" {% if course and course.category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Рівень</span>
+                    <select name="level">
+                        {% for l in levels %}
+                            <option {% if course and course.level == l %}selected{% endif %}>{{ l }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Викладач</span>
+                    <input type="text" name="teacher" required value="{{ course.teacher if course else '' }}">
+                </label>
+            </div>
+            <div class="form-row">
+                <label class="field">
+                    <span>Тривалість, год</span>
+                    <input type="number" name="duration_hours" min="1" value="{{ course.duration_hours if course else 10 }}">
+                </label>
+                <label class="field">
+                    <span>Ціна, грн (0 — безкоштовно)</span>
+                    <input type="number" name="price" min="0" value="{{ course.price if course else 0 }}">
+                </label>
+                <label class="field">
+                    <span>Обкладинка (файл у static/img)</span>
+                    <input type="text" name="image" value="{{ course.image if course else 'default.svg' }}">
+                </label>
+            </div>
+            <label class="field">
+                <span>Короткий опис (для картки)</span>
+                <input type="text" name="short_description" value="{{ course.short_description if course else '' }}">
+            </label>
+            <label class="field">
+                <span>Повний опис курсу</span>
+                <textarea name="description" rows="5">{{ course.description if course else '' }}</textarea>
+            </label>
+            <div class="form-actions">
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn--outline">Скасувати</a>
+                <button type="submit" class="btn btn--primary">{{ 'Створити курс' if is_new else 'Зберегти зміни' }}</button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

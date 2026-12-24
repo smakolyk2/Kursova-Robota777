@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Помилка {{ code }} — Крок{% endblock %}
+{% block content %}
+<section class="auth">
+    <div class="auth__form error-page">
+        <div class="error-page__code">{{ code }}</div>
+        <p>{{ message }}</p>
+        <a href="{{ url_for('index') }}" class="btn btn--primary">На головну</a>
+    </div>
+</section>
+{% endblock %}

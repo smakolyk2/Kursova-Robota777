@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ lesson.title }} — Крок{% endblock %}
+{% block content %}
+<section class="section">
+    <div class="container lesson-layout">
+        <aside class="panel lesson-nav">
+            <a href="{{ url_for('course', course_id=course.id) }}" class="lesson-nav__back">← {{ course.title }}</a>
+            <div class="progress">
+                <div class="progress__bar"><span style="width: {{ progress[2] }}%"></span></div>
+                <small>Прогрес: {{ progress[2] }}%</small>
+            </div>
+            <ol class="lesson-nav__list">
+                {% for l in lessons %}
+                    <li class="{% if l.id == lesson.id %}is-current{% endif %} {% if l.id in done_ids %}is-done{% endif %}">
+                        <a href="{{ url_for('lesson', lesson_id=l.id) }}">
+                            <span class="lesson-nav__mark">{% if l.id in done_ids %}✓{% else %}{{ loop.index }}{% endif %}</span>
+                            {{ l.title }}
+                        </a>
+                    </li>
+                {% endfor %}
+            </ol>
+        </aside>
+
+        <article class="panel lesson">
+            <span class="muted">Урок {{ number }} з {{ lessons|length }} · {{ lesson.duration_min }} хв</span>
+            <h1 class="lesson__title">{{ lesson.title }}</h1>
+            {% if lesson.video_url %}
+                <div class="video"><iframe src="{{ lesson.video_url }}" title="{{ lesson.title }}" allowfullscreen></iframe></div>
+            {% else %}
+                <div class="video video--placeholder">
+                    <span class="video__play">▶</span>
+                    <span>Відеоурок «{{ lesson.title }}»</span>
+                </div>
+            {% endif %}
+            <div class="lesson__content">
+                <h2>Конспект уроку</h2>
+                {% for p in paragraphs %}<p>{{ p }}</p>{% endfor %}
+            </div>
+            <div class="lesson__actions">
+                {% if prev_id %}
+                    <a href="{{ url_for('lesson', lesson_id=prev_id) }}" class="btn btn--outline">← Попередній</a>
+                {% else %}<span></span>{% endif %}
+                {% if lesson.id in done_ids %}
+                    {% if next_id %}
+                        <a href="{{ url_for('lesson', lesson_id=next_id) }}" class="btn btn--primary">Наступний урок →</a>
+                    {% else %}
+                        <span class="done-label">✓ Урок пройдено</span>
+                    {% endif %}
+                {% else %}
+                    <form method="post" action="{{ url_for('complete_lesson', lesson_id=lesson.id) }}">
+                        <button type="submit" class="btn btn--success">✓ Позначити як пройдений</button>
+                    </form>
+                {% endif %}
+            </div>
+        </article>
+    </div>
+</section>
+{% endblock %}

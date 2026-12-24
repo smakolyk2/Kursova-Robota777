@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+krok.db
+.venv/
+.idea/
+.vscode/

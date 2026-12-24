@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Мої курси — Крок{% endblock %}
+{% block content %}
+<section class="page-head">
+    <div class="container">
+        <h1 class="page-head__title">Мої курси</h1>
+        <p class="page-head__text">Продовжуйте навчання з того місця, де зупинилися.</p>
+    </div>
+</section>
+<section class="section">
+    <div class="container">
+        {% if items %}
+            <div class="my-list">
+                {% for c, p in items %}
+                    <div class="my-course panel">
+                        <img src="{{ url_for('static', filename='img/' + c.image) }}" alt="" class="my-course__img">
+                        <div class="my-course__body">
+                            <span class="muted">{{ c.category_name }} · {{ c.teacher }}</span>
+                            <h3><a href="{{ url_for('course', course_id=c.id) }}">{{ c.title }}</a></h3>
+                            <div class="progress">
+                                <div class="progress__bar"><span style="width: {{ p[2] }}%"></span></div>
+                                <small>Пройдено {{ p[0] }} з {{ p[1] }} уроків · {{ p[2] }}%</small>
+                            </div>
+                        </div>
+                        {% if p[2] == 100 %}
+                            <span class="badge-done">Курс завершено</span>
+                        {% else %}
+                            <a href="{{ url_for('course', course_id=c.id) }}" class="btn btn--primary">Продовжити</a>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty">Ви ще не записалися на жоден курс. <a href="{{ url_for('courses') }}">Перейти до каталогу</a></p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

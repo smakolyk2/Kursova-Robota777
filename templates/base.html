@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Крок — веб-платформа для онлайн-курсів">
+    <title>{% block title %}Крок — онлайн-курси{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="header">
+    <div class="container header__inner">
+        <a href="{{ url_for('index') }}" class="logo">
+            <span class="logo__icon">К</span>
+            <span class="logo__text">Крок</span>
+        </a>
+
+        <button class="burger" id="burger" aria-label="Відкрити меню">
+            <span></span><span></span><span></span>
+        </button>
+
+        <nav class="nav" id="nav">
+            <a href="{{ url_for('index') }}" class="nav__link">Головна</a>
+            <a href="{{ url_for('courses') }}" class="nav__link">Курси</a>
+            {% if g.user %}
+                <a href="{{ url_for('my_courses') }}" class="nav__link">Мої курси</a>
+                {% if g.user.is_admin %}
+                    <a href="{{ url_for('admin_dashboard') }}" class="nav__link">Адмін-панель</a>
+                {% endif %}
+                <span class="nav__user"><span class="avatar">{{ g.user.username[0]|upper }}</span>{{ g.user.username }}</span>
+                <a href="{{ url_for('logout') }}" class="btn btn--outline btn--sm">Вийти</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="nav__link">Вхід</a>
+                <a href="{{ url_for('register') }}" class="btn btn--primary btn--sm">Реєстрація</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+
+<main class="main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="container flashes">
+                {% for category, message in messages %}
+                    <div class="flash flash--{{ category }}">
+                        {{ message }}
+                        <button class="flash__close" aria-label="Закрити">×</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+    <div class="container footer__inner">
+        <div>
+            <div class="logo logo--light">
+                <span class="logo__icon">К</span>
+                <span class="logo__text">Крок</span>
+            </div>
+            <p class="footer__text">Онлайн-курси з програмування, дизайну, маркетингу та мов. Навчайтеся у власному темпі.</p>
+        </div>
+        <div>
+            <h4 class="footer__title">Напрями</h4>
+            <ul class="footer__list">
+                {% for c in all_categories %}
+                    <li><a href="{{ url_for('courses', category=c.id) }}">{{ c.name }}</a></li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div>
+            <h4 class="footer__title">Контакти</h4>
+            <ul class="footer__list">
+                <li>support@krok.ua</li>
+                <li>м. Дніпро, Україна</li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer__bottom">© 2026 Крок. Курсовий проєкт.</div>
+</footer>
+
+<button class="to-top" id="toTop" aria-label="Нагору">↑</button>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

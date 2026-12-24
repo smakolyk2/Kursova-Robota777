@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Вхід — Крок{% endblock %}
+{% block content %}
+<section class="auth">
+    <form method="post" class="auth__form">
+        <h1 class="auth__title">Вхід</h1>
+        <p class="muted">Увійдіть, щоб записуватися на курси та відстежувати прогрес.</p>
+        <label class="field">
+            <span>Ім'я користувача</span>
+            <input type="text" name="username" required autofocus>
+        </label>
+        <label class="field">
+            <span>Пароль</span>
+            <input type="password" name="password" required>
+        </label>
+        <button type="submit" class="btn btn--primary btn--block">Увійти</button>
+        <p class="auth__alt">Немає облікового запису? <a href="{{ url_for('register') }}">Зареєструватися</a></p>
+    </form>
+</section>
+{% endblock %}

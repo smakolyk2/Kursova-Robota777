@@ -1,0 +1,20 @@
+{# Картка курсу (підключається через include) #}
+<article class="card">
+    <a href="{{ url_for('course', course_id=c.id) }}" class="card__img-link">
+        <img src="{{ url_for('static', filename='img/' + c.image) }}" alt="{{ c.title }}" class="card__img">
+        <span class="card__badge">{{ c.category_name }}</span>
+    </a>
+    <div class="card__body">
+        <div class="card__top">
+            <span class="level level--{{ {'Початковий': 'basic', 'Середній': 'mid', 'Просунутий': 'pro'}[c.level] }}">{{ c.level }}</span>
+            <span class="rating">{% if c.avg_rating %}★ {{ c.avg_rating }}{% else %}<small>новий</small>{% endif %}</span>
+        </div>
+        <h3 class="card__title"><a href="{{ url_for('course', course_id=c.id) }}">{{ c.title }}</a></h3>
+        <p class="card__desc">{{ c.short_description }}</p>
+        <p class="card__teacher">Викладач: {{ c.teacher }}</p>
+        <div class="card__meta">
+            <span>{{ c.lessons_count }} уроків · {{ c.duration_hours }} год</span>
+            <b class="price {% if not c.price %}price--free{% endif %}">{{ c.price|price }}</b>
+        </div>
+    </div>
+</article>

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+    <div class="container hero__inner">
+        <div class="hero__text">
+            <span class="hero__tag">Онлайн-освіта у власному темпі</span>
+            <h1 class="hero__title">Кожен новий навик починається з <span>першого кроку</span></h1>
+            <p class="hero__subtitle">Курси з програмування, дизайну, маркетингу та іноземних мов. Відео, конспекти та відстеження прогресу в одному місці.</p>
+            <form class="search" action="{{ url_for('courses') }}" method="get">
+                <input type="text" name="q" placeholder="Що хочете вивчити?" class="search__input">
+                <button type="submit" class="btn btn--primary">Знайти курс</button>
+            </form>
+            <ul class="hero__stats">
+                <li><b>{{ stats.courses }}</b> курсів</li>
+                <li><b>{{ stats.lessons }}</b> уроків</li>
+                <li><b>{{ stats.students }}</b> студентів</li>
+            </ul>
+        </div>
+        <img src="{{ url_for('static', filename='img/hero.svg') }}" alt="" class="hero__img">
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <h2 class="section__title">Напрями навчання</h2>
+        <div class="categories">
+            {% for cat in all_categories %}
+                <a href="{{ url_for('courses', category=cat.id) }}" class="category">
+                    <img src="{{ url_for('static', filename='img/cat-' + cat.icon + '.svg') }}" alt="" class="category__icon">
+                    <span class="category__name">{{ cat.name }}</span>
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section section--alt">
+    <div class="container">
+        <div class="section__head">
+            <h2 class="section__title">Популярні курси</h2>
+            <a href="{{ url_for('courses') }}" class="btn btn--outline btn--sm">Усі курси →</a>
+        </div>
+        <div class="grid">
+            {% for c in popular %}
+                {% include "_card.html" %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <h2 class="section__title">Як проходить навчання</h2>
+        <div class="steps-grid">
+            <div class="how"><span class="how__num">1</span><h3>Оберіть курс</h3><p>Знайдіть курс за напрямом, рівнем або назвою.</p></div>
+            <div class="how"><span class="how__num">2</span><h3>Запишіться</h3><p>Зареєструйтеся і отримайте доступ до всіх уроків курсу.</p></div>
+            <div class="how"><span class="how__num">3</span><h3>Навчайтеся</h3><p>Проходьте уроки у зручному темпі та відмічайте прогрес.</p></div>
+            <div class="how"><span class="how__num">4</span><h3>Діліться враженнями</h3><p>Оцінюйте курси й допомагайте іншим зробити вибір.</p></div>
+        </div>
+    </div>
+</section>
+{% endblock %}
